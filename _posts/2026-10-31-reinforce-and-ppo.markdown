@@ -12,11 +12,11 @@ For a policy $\pi_\theta(a\mid s)$, the [policy-gradient theorem](https://en.wik
 
 $$\nabla_\theta J(\theta)=\mathbb E_{\tau\sim\pi_\theta}\left[\sum_t G_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)\right],$$
 
-where $G_t$ is the return from time $t$ onward (with appropriate discount conventions). The [score function (log derivative) identity](https://en.wikipedia.org/wiki/Score_(statistics)) uses $\nabla\log\pi=\nabla\pi/\pi$, which turns a derivative of an expectation into a sampleable expectation. The [law of large numbers](https://en.wikipedia.org/wiki/Law_of_large_numbers) justifies approximating this expectation by a sample average; the sampling distribution remains unchanged.
+where $G_t$ is the return from time $t$ onward (with appropriate discount conventions). The [score function (log derivative) identity](https://en.wikipedia.org/wiki/Score_(statistics)) uses $\nabla\log\pi=\nabla\pi/\pi$, which turns a derivative of an expectation into a sampleable expectation. The [law of large numbers](https://en.wikipedia.org/wiki/Law_of_large_numbers) justifies approximating this expectation by a sample average while keeping the sampling distribution fixed.
 
 ## Why subtracting a baseline doesn't change the gradient
 
-In REINFORCE we can replace the return $R(a)$ with $R(a)-b(s)$, where the baseline depends on the state but not the sampled action. Expand the expectation as a sum over actions and cancel the probabilities:
+In REINFORCE we can replace the return $R(a)$ with $R(a)-b(s)$, where the baseline depends on the state but not the sampled action. If you expand the expectation as a sum over actions and cancel the probabilities, you get
 
 $$
 \mathbb E_{a\sim\pi_\theta(\cdot\mid s)}
@@ -25,14 +25,14 @@ $$
 \sum_a(R(a)-b(s))\nabla_\theta\pi_\theta(a\mid s).
 $$
 
-Distribute the terms:
+Distributing the terms gives
 
 $$
 =\sum_a R(a)\nabla_\theta\pi_\theta(a\mid s)
 -b(s)\sum_a\nabla_\theta\pi_\theta(a\mid s).
 $$
 
-**The second term vanishes because the action probabilities always sum to one; therefore their derivatives sum to the derivative of one, which is zero:**
+The action probabilities always sum to one, so the sum of their derivatives is zero and the second term drops out.
 
 $$
 \sum_a\nabla_\theta\pi_\theta(a\mid s)
@@ -40,21 +40,21 @@ $$
 =\nabla_\theta 1=0.
 $$
 
-Thus the *expected* gradient is unchanged, but the gradients computed from a finite sample are not. In practice, we generally cannot enumerate every possible action or trajectory, so the baseline contributions that cancel exactly in expectation don't cancel exactly in any given batch. Choosing a suitable baseline [reduces the variance](https://en.wikipedia.org/wiki/Variance_reduction) of the gradient estimator from finite samples, giving us a more reliable estimate from the same data. Discovering rare actions with high rewards remains a separate exploration problem.
+The baseline leaves the *expected* gradient unchanged. In practice, we usually have a finite batch of trajectories, so the baseline terms that cancel in expectation can still change the gradient we compute from that batch. Choosing a suitable baseline [reduces the variance](https://en.wikipedia.org/wiki/Variance_reduction) of the gradient estimator from finite samples, giving us a more reliable estimate from the same data. Discovering rare actions with high rewards remains a separate exploration problem.
 
 A common choice is the [value function](https://en.wikipedia.org/wiki/State-value_function) $V^\pi(s)$, giving the [advantage function](https://en.wikipedia.org/wiki/Advantage_function) $A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s)$ in expectation. The baseline need not be exactly the expected return to preserve the identity, and a poorly chosen one can increase variance. Learned or bootstrapped advantage estimates introduce their own approximation issues.
 
 ## Reusing expensive trajectories
 
-A more reliable estimate still requires collecting experience. Sometimes that is cheap; sometimes each trajectory means interacting with an environment, running a simulator, or generating and scoring a long [language model](https://en.wikipedia.org/wiki/Large_language_model) completion. A baseline reduces the noise in each gradient estimate. PPO makes several optimization steps using each recent batch. [Exploration](https://en.wikipedia.org/wiki/Exploration-exploitation_dilemma) presents another challenge: finding useful actions in the first place.
+A more reliable estimate still requires collecting experience. Collecting a trajectory can be cheap, but it can also mean interacting with an environment, running a simulator, or generating and scoring a long [language model](https://en.wikipedia.org/wiki/Large_language_model) completion. A baseline reduces the noise in each gradient estimate. PPO gets more use out of that batch by taking several optimization steps with it. There's still the separate problem of [exploration](https://en.wikipedia.org/wiki/Exploration-exploitation_dilemma), which is how you find useful actions in the first place.
 
 ## PPO's extra ratio
 
-Collect trajectories using $\pi_{\mathrm{old}}$, then optimize a new policy against those samples. PPO begins with a surrogate objective using an [importance sampling](https://en.wikipedia.org/wiki/Importance_sampling) ratio. This ratio reweights actions sampled from the old policy while retaining its state distribution:
+Collect trajectories using $\pi_{\mathrm{old}}$, then optimize a new policy against those samples. PPO's surrogate objective uses an [importance sampling](https://en.wikipedia.org/wiki/Importance_sampling) ratio to reweight actions sampled from the old policy while keeping its state distribution.
 
 $$L(\theta)=\mathbb E_{(s,a)\sim\pi_{\mathrm{old}}}\left[r_\theta(s,a)\hat A(s,a)\right],\qquad r_\theta(s,a)=\frac{\pi_\theta(a\mid s)}{\pi_{\mathrm{old}}(a\mid s)}.$$
 
-The old policy and estimated advantages are fixed during this optimization. Differentiate:
+The old policy and estimated advantages are fixed during this optimization, so differentiating with respect to the new policy parameters gives
 
 $$\nabla_\theta L=\mathbb E_{\mathrm{old}}\left[\hat A\,r_\theta\nabla_\theta\log\pi_\theta(a\mid s)\right].$$
 
@@ -62,7 +62,7 @@ Now set $\theta=\theta_{\mathrm{old}}$. The ratio is exactly one, so
 
 $$\left.\nabla_\theta L\right\rvert_{\theta_{\mathrm{old}}}=\mathbb E_{\mathrm{old}}\left[\hat A\nabla_\theta\log\pi_{\mathrm{old}}(a\mid s)\right].$$
 
-Because the ratio is one, clipping is inactive locally. **PPO's first policy gradient step on a fresh batch is the same as advantage-weighted REINFORCE**, assuming the same advantage estimates and optimizer. PPO then keeps that batch while taking more gradient steps. As the new policy moves away from the old one, the ratio changes and clipping can affect the updates. After several steps, PPO collects new trajectories under its updated policy.
+Because the ratio is one, clipping is inactive locally, and PPO's first policy gradient step on a fresh batch is the same as advantage-weighted REINFORCE, assuming the same advantage estimates and optimizer. PPO then keeps that batch while taking more gradient steps. As the new policy moves away from the old one, the ratio changes and clipping can affect the updates. After several steps, PPO collects new trajectories under its updated policy.
 
 ## What changes after the first update?
 

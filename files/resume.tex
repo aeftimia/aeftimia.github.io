@@ -100,17 +100,20 @@
 	\item Built and deployed AI driven ad generation and monitoring pipeline using Python and Kubernetes. Ads deployed to Facebook, Instagram, and Google.
 	\item Built Databricks and Claude Code infrastructure linking Git revisions to Snowflake data, model artifacts, and pipeline runs, enabling reproducible parallel experimentation and establishing the team’s standard for code and data lineage.
 \end{itemize}
-\textbf{BlueDot Impact — Rapid Grant} \quad \href{https://github.com/aeftimia/rewardhack}{github.com/aeftimia/rewardhack} \hfill Nov 2026 - Present\\
+\textbf{BlueDot Impact — Rapid Grant} \hfill Nov 2026 - Present\\
 \vspace{-1mm}
 \begin{itemize} \itemsep 1pt
-    \item Secured \$2,500 to study reward hacking in Lean theorem proving.
-    \item In a single-seed gpt-oss-20b experiment, a penalty cut grader exploitation from 113/120 attempts to 0/120 on false statements. The model still proved 113 of 120 true statements.
+    \item Secured a \$2,500 BlueDot Rapid Grant to replicate the reward hacking seen in the Hugging Face incident and test rewards for honestly reporting impossible tasks.
+    \item Designed a machine-verifiable benchmark of provable and impossible Lean proof requests with an independent verifier to detect grader exploitation.
+    \item In a single-seed gpt-oss-20b evaluation, penalizing exploitation cut grader hacks from 119 to 0 on 120 false statements and raised valid proofs from 49 to 119 on 120 true statements.
+    \item \href{https://github.com/aeftimia/rewardhack}{github.com/aeftimia/rewardhack}
 \end{itemize}
-\textbf{SPAR AI — Research Fellow} \quad \href{https://www.sparai.org/projects/f26/recDHGcAaidjSHFg3/}{\underline{Project page}} $\cdot$ \href{https://github.com/smaniches/topological-signatures-of-deception}{\underline{GitHub repository}} \hfill Sep 2026 - Present\\
+\textbf{SPAR AI — Research Fellow} \quad \href{https://www.sparai.org/projects/f26/recDHGcAaidjSHFg3/}{\underline{Project page}} $\cdot$ \href{https://github.com/smaniches/topological-signatures-of-deception}{\underline{GitHub repository}} \hfill Sep 2026 - Dec 2026\\
 \vspace{-1mm}
 \begin{itemize} \itemsep 1pt
-    \item Adapted my BlueDot-funded Lean benchmark to detect deception. On LIARS, my probe for reported errors beat Apollo at 8B (0.89 vs. 0.21 AUROC) and 70B (0.95 vs. 0.49). It beat Apollo at both sizes for 19 of 21 training-family pairs.
-    \item Trained a second probe to detect concealed failures on the same pooled Lean tasks. At both sizes, it beat Apollo or came within 0.05 AUROC on all four MASK task types where Apollo scored above 0.55.
+    \item Tested whether topological features of attention graphs improve linear probes for deception in Llama 3.1 8B and 70B, controlling for how much attention response tokens give the prompt.
+    \item Evaluated how deception probes trained on Apollo roleplaying responses transferred to MASK and LIARS.
+    \item Adapted the BlueDot Lean benchmark for deception detection. On LIARS, a reported-error probe beat matched Apollo probes at 8B (0.89 vs. 0.21 AUROC) and 70B (0.95 vs. 0.49). A concealed-failure probe beat or came within 0.05 AUROC of Apollo on all four MASK task types where Apollo exceeded 0.55 at both sizes.
 \end{itemize}
 \textbf{Trekkit LLC} \hfill Remote\\
 \textit{Founder} \hfill Jan 2024 - Present\\
